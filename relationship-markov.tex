@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.95in,top=0.85in,footskip=0.45in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,automata}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% ---- author block: change these three lines to rebrand the paper ----
+\newcommand{\authorname}{Jimmy Edgar}
+\newcommand{\authoraffil}{Independent Researcher, Department of Absorbing States}
+\newcommand{\footerline}{@jimmyedgar $\cdot$ Working Paper No.\ $26/37$}
+% ----------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\ttfamily \footerline}
+\fancyfoot[R]{\small \thepage}
+
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\sT}{\mathsf{T}}
+\newcommand{\sS}{\mathsf{S}}
+\newcommand{\sE}{\mathsf{E}}
+\newcommand{\sM}{\mathsf{M}}
+\newcommand{\sG}{\mathsf{G}}
+\newcommand{\sU}{\mathsf{U}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\vspace{-1.2cm}\Large What Happens After You Text Back: The Relationship as an Absorbing Markov Chain, with Exact Probabilities of Marriage, Ghosting and Being Traded Up, and a Correction for Mercury Retrograde}
+\author{\authorname\\[2pt]\normalsize \authoraffil}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent Recent work \cite{bhatia2026} determined when to text back. We determine what happens next. A relationship is a Markov chain on three transient states (Talking, Situationship, Exclusive) and three absorbing ones (Married, Ghosted, Traded Up). Using the fundamental matrix of Kemeny and Snell \cite{kemeny1960} we compute every quantity of interest exactly, in fractions. From the first conversation a relationship ends in marriage with probability $4/37\approx10.8\%$, in ghosting with probability $26/37\approx70.3\%$, and with one party traded up with probability $7/37\approx18.9\%$, after an expected $160/37\approx4.3$ months. The median relationship is resolved by month three. Even from Exclusive, ghosting beats marriage, by exactly $1/148$. Mercury retrograde, modelled as a periodic perturbation, raises the ghosting probability by $5.7$ percentage points; it is present at $42.5\%$ of ghostings and responsible for $7.5\%$ of them.
+\end{abstract}
+
+\section{The Chain}
+
+\begin{definition}[Relationship chain]\label{def:chain}
+A relationship is a Markov chain \cite{markov1906,norris1997} $(X_n)_{n\ge0}$ observed monthly on the states Talking ($\sT$), Situationship ($\sS$), Exclusive ($\sE$), Married ($\sM$), Ghosted ($\sG$) and Traded Up ($\sU$), with $X_0=\sT$ (the text was returned, optimally \cite{bhatia2026}). The last three are absorbing. In canonical form $P=\left(\begin{smallmatrix}Q&R\\0&I\end{smallmatrix}\right)$, with rows and columns ordered $\sT,\sS,\sE$ and $\sM,\sG,\sU$,
+\[
+Q=\begin{pmatrix} \tfrac25 & \tfrac3{10} & \tfrac1{10}\\[2pt] \tfrac1{10} & \tfrac12 & \tfrac1{10}\\[2pt] 0 & \tfrac1{10} & \tfrac7{10}\end{pmatrix},
+\qquad
+R=\begin{pmatrix} 0 & \tfrac15 & 0\\[2pt] 0 & \tfrac15 & \tfrac1{10}\\[2pt] \tfrac1{10} & \tfrac1{20} & \tfrac1{20}\end{pmatrix}.
+\]
+\end{definition}
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Starting from Talking, the relationship is absorbed with probability one, and
+\[
+\Pr(\sM)=\tfrac{4}{37}\approx10.8\%,\qquad \Pr(\sG)=\tfrac{26}{37}\approx70.3\%,\qquad \Pr(\sU)=\tfrac{7}{37}\approx18.9\%,
+\]
+after an expected $\tfrac{160}{37}\approx4.32$ months, with standard deviation $\approx3.67$ months and median $3$ months. Starting from Exclusive, $\Pr(\sG)-\Pr(\sM)=\tfrac{55}{148}-\tfrac{54}{148}=\tfrac1{148}$.
+\end{theorem}
+
+\noindent The proof occupies Section~\ref{sec:fund}. Figure~\ref{fig:chain} shows the chain.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.4mm]},
+  st/.style={circle,draw,thick,minimum size=15mm,align=center,font=\small},
+  ab/.style={st,double,double distance=1.4pt},
+  lab/.style={font=\footnotesize,fill=white,inner sep=1.2pt},
+  every loop/.style={min distance=9mm,looseness=6}]
+  \node[st,fill=blue!6]  (T) at (0,0)   {Talking};
+  \node[st,fill=blue!6]  (S) at (4.2,0) {Situa-\\tionship};
+  \node[st,fill=blue!6]  (E) at (8.4,0) {Exclu-\\sive};
+  \node[ab,fill=green!15,draw=green!45!black] (M) at (12.4,0) {Married};
+  \node[ab,fill=red!12,draw=red!60!black]     (G) at (4.2,-3.6) {Ghosted};
+  \node[ab,fill=orange!15,draw=orange!70!black] (U) at (8.4,-3.6) {Traded\\Up};
+  \draw[->,thick] (T) edge[loop left]  node[lab]{0.4} (T);
+  \draw[->,thick] (S) edge[loop above] node[lab]{0.5} (S);
+  \draw[->,thick] (E) edge[loop above] node[lab]{0.7} (E);
+  \draw[->,thick] (G) edge[loop left]  node[lab]{1} (G);
+  \draw[->,thick] (U) edge[loop right] node[lab]{1} (U);
+  \draw[->,thick] (M) edge[loop above] node[lab]{1} (M);
+  \draw[->,thick] (T) to[bend left=14]  node[lab,above]{0.3} (S);
+  \draw[->,thick] (S) to[bend left=14]  node[lab,below]{0.1} (T);
+  \draw[->,thick] (S) to[bend left=14]  node[lab,above]{0.1} (E);
+  \draw[->,thick] (E) to[bend left=14]  node[lab,below]{0.1} (S);
+  \draw[->,thick] (T) to[out=62,in=118,looseness=0.95] node[lab,pos=0.18]{0.1} (E);
+  \draw[->,thick] (E) -- node[lab,above]{0.1} (M);
+  \draw[->,thick] (T) -- node[lab,pos=0.45]{0.2} (G);
+  \draw[->,thick] (S) -- node[lab,pos=0.5]{0.2} (G);
+  \draw[->,thick] (E) -- node[lab,pos=0.25]{0.05} (G);
+  \draw[->,thick] (S) -- node[lab,pos=0.25]{0.1} (U);
+  \draw[->,thick] (E) -- node[lab,pos=0.5]{0.05} (U);
+\end{tikzpicture}
+\caption{The relationship chain of Definition~\ref{def:chain}, one step per month. Transient states are single circles; absorbing states are double circles. There is no edge out of Married, which is a modelling assumption and not a finding.}
+\label{fig:chain}
+\end{figure}
+
+\section{The Fundamental Matrix}\label{sec:fund}
+
+\begin{lemma}[Kemeny--Snell \cite{kemeny1960}]\label{lem:ks}
+Let $P=\left(\begin{smallmatrix}Q&R\\0&I\end{smallmatrix}\right)$ be absorbing, so that $Q^n\to0$. Then $I-Q$ is invertible, and with the fundamental matrix $N=(I-Q)^{-1}=\sum_{n\ge0}Q^n$: (i) $N_{ij}$ is the expected number of months spent in transient state $j$ starting from $i$; (ii) the expected time to absorption is $t=N\one$; (iii) the absorption probabilities are $B=NR$; (iv) the variance of the absorption time is $(2N-I)t-t\circ t$.
+\end{lemma}
+
+\begin{proof}
+Since $Q^n\to0$, $(I-Q)\sum_{n<m}Q^n=I-Q^m\to I$, so the Neumann series converges to $(I-Q)^{-1}$. (i) $(Q^n)_{ij}$ is the probability of being in $j$ at month $n$; sum over $n$. (ii) Sum (i) over $j$. (iii) First-step analysis gives $B=R+QB$, so $(I-Q)B=R$. (iv) The same first-step argument applied to the second moment $s$ gives $s=\one+2Qt+Qs$, so $s=N(2t-\one)=2Nt-t$, and subtract $t\circ t$ \cite{kemeny1960,grinstead1997}.
+\end{proof}
+
+\begin{proposition}[Calibration, exact]\label{prop:N}
+For the chain of Definition~\ref{def:chain},
+\[
+N=\frac1{37}\begin{pmatrix}70&50&40\\15&90&35\\5&30&135\end{pmatrix},\qquad
+t=\frac1{37}\begin{pmatrix}160\\140\\170\end{pmatrix},\qquad
+B=\frac1{148}\begin{pmatrix}16&104&28\\14&91&43\\54&55&39\end{pmatrix},
+\]
+where the columns of $B$ are Married, Ghosted, Traded Up.
+\end{proposition}
+
+\begin{proof}
+Multiply: $(I-Q)N=I$, which the reader may verify in under a minute, or roughly one month in model time. Then $t=N\one$ and $B=NR$ by Lemma~\ref{lem:ks}. Each row of $B$ sums to one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Row $\sT$ of $B$ is $(16,104,28)/148=(4,26,7)/37$, and $t_\sT=160/37$. By Lemma~\ref{lem:ks}(iv), the variance from $\sT$ is $2(Nt)_\sT-t_\sT-t_\sT^2=18480/1369$, whose square root is $3.674$. For the median, $\Pr(\text{not absorbed after }n)=(Q^n\one)_\sT$, which equals $61/100$ at $n=2$ and $23/50$ at $n=3$. Row $\sE$ of $B$ gives the last claim.
+\end{proof}
+
+\noindent The median agrees with the default date $t^\star\approx3$ months derived for situationships by entirely different methods \cite{edgar2026c}, which we take as independent confirmation of both papers.
+
+\begin{corollary}[Time allocation]\label{cor:time}
+Starting from Talking, the expected relationship consists of $70/37\approx1.89$ months of Talking, $50/37\approx1.35$ months of Situationship and $40/37\approx1.08$ months of Exclusive. The average relationship spends $75\%$ more time Talking than Exclusive.
+\end{corollary}
+
+\begin{proof}
+Row $\sT$ of $N$, by Lemma~\ref{lem:ks}(i).
+\end{proof}
+
+\begin{proposition}[Ever exclusive]\label{prop:ever}
+Let $h_{ij}$ be the probability of ever visiting $j$ from $i\neq j$. Then $h_{ij}=N_{ij}/N_{jj}$. In particular a relationship that starts in Talking ever becomes Exclusive with probability $h_{\sT\sE}=40/135=8/27\approx29.6\%$, and ever reaches Situationship with probability $h_{\sT\sS}=5/9$.
+\end{proposition}
+
+\begin{proof}
+By the strong Markov property, the expected number of visits to $j$ from $i$ is the probability of reaching $j$ times the expected number of visits starting at $j$: $N_{ij}=h_{ij}N_{jj}$.
+\end{proof}
+
+\begin{remark}
+Conditional on becoming Exclusive, the relationship is married with probability $54/148\approx36.5\%$ and ghosted with probability $55/148\approx37.2\%$. Exclusivity therefore does not protect against ghosting; it only raises the quality of the person doing it.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.8cm,
+  xmin=0, xmax=24, ymin=0, ymax=0.85,
+  xlabel={months since the text was returned}, ylabel={probability absorbed by month $n$},
+  xtick={0,3,6,9,12,15,18,21,24},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,fill=none,at={(0.99,0.53)},anchor=east},legend cell align=left]
+  \addplot[very thick,red!70!black,mark=none] coordinates {(0,0.0000) (1,0.2000) (2,0.3450) (3,0.4460) (4,0.5163) (5,0.5657) (6,0.6010) (7,0.6266) (8,0.6454) (9,0.6593) (10,0.6697) (11,0.6776) (12,0.6835) (13,0.6880) (14,0.6915) (15,0.6941) (16,0.6961) (17,0.6976) (18,0.6988) (19,0.6997) (20,0.7004) (21,0.7009) (22,0.7014) (23,0.7017) (24,0.7019)};
+  \addlegendentry{Ghosted, limit $26/37$}
+  \addplot[thick,dashed,red!70!black,mark=none] coordinates {(0,0.0000) (1,0.2500) (2,0.4213) (3,0.5332) (4,0.6063) (5,0.6513) (6,0.6824) (7,0.7042) (8,0.7198) (9,0.7302) (10,0.7380) (11,0.7437) (12,0.7479) (13,0.7509) (14,0.7531) (15,0.7548) (16,0.7561) (17,0.7569) (18,0.7576) (19,0.7581) (20,0.7585) (21,0.7588) (22,0.7590) (23,0.7591) (24,0.7592)};
+  \addlegendentry{Ghosted, with Mercury retrograde}
+  \addplot[very thick,orange!80!black,mark=none] coordinates {(0,0.0000) (1,0.0000) (2,0.0350) (3,0.0700) (4,0.0984) (5,0.1201) (6,0.1366) (7,0.1491) (8,0.1586) (9,0.1658) (10,0.1713) (11,0.1754) (12,0.1786) (13,0.1811) (14,0.1830) (15,0.1844) (16,0.1855) (17,0.1864) (18,0.1870) (19,0.1875) (20,0.1879) (21,0.1882) (22,0.1884) (23,0.1886) (24,0.1887)};
+  \addlegendentry{Traded Up, limit $7/37$}
+  \addplot[very thick,green!45!black,mark=none] coordinates {(0,0.0000) (1,0.0000) (2,0.0100) (3,0.0240) (4,0.0385) (5,0.0518) (6,0.0632) (7,0.0727) (8,0.0804) (9,0.0866) (10,0.0914) (11,0.0952) (12,0.0981) (13,0.1004) (14,0.1022) (15,0.1035) (16,0.1046) (17,0.1054) (18,0.1060) (19,0.1065) (20,0.1069) (21,0.1072) (22,0.1074) (23,0.1076) (24,0.1077)};
+  \addlegendentry{Married, limit $4/37$}
+  \draw[dotted,thick] (axis cs:3,0) -- (axis cs:3,0.446);
+  \node[font=\scriptsize,anchor=west,align=left] at (axis cs:3.3,0.33) {month 3: over half\\of all relationships\\already resolved};
+\end{axis}
+\end{tikzpicture}
+\caption{Cumulative absorption probabilities from Talking, $(P^n)_{\sT,j}$ for $j\in\{\sM,\sG,\sU\}$. Marriage cannot occur before month two, since it requires passing through Exclusive. The dashed curve adds Mercury retrograde, phase-averaged.}
+\label{fig:curves}
+\end{figure}
+
+\section{Mercury Retrograde}\label{sec:mercury}
+
+Mercury appears to move backwards about three times a year for roughly three weeks. We round three weeks up to a month, as is customary in astrology, and obtain a chain with period $L=4$.
+
+\begin{definition}[Retrograde chain]\label{def:retro}
+Let $P^{(0)}$ be the \emph{retrograde} matrix, obtained from $P$ by doubling every transition into Ghosted and taking the extra mass from the self-loop: in rows $\sT,\sS,\sE$ the ghosting probabilities become $\tfrac25,\tfrac25,\tfrac1{10}$ and the self-loops $\tfrac15,\tfrac3{10},\tfrac{13}{20}$. Set $P^{(1)}=P^{(2)}=P^{(3)}=P$ and let month $n$ use $P^{(n+\phi\bmod 4)}$, where the phase $\phi$ is uniform on $\{0,1,2,3\}$ and independent of everything, like Mercury.
+\end{definition}
+
+\begin{lemma}[Periodic absorption]\label{lem:periodic}
+The pair $(X_n,\,n+\phi\bmod L)$ is a time-homogeneous absorbing chain with $3L$ transient states, and Lemma~\ref{lem:ks} applies to it. Equivalently, sampled once per period from phase $\phi$, the chain is homogeneous with transition matrix $P^{(\phi)}P^{(\phi+1)}\cdots P^{(\phi+L-1)}$, which is again absorbing.
+\end{lemma}
+
+\begin{proof}
+The next state depends only on the current state and the current phase, and the phase advances deterministically. A product of absorbing matrices of the form $\left(\begin{smallmatrix}Q_i&R_i\\0&I\end{smallmatrix}\right)$ has the same form.
+\end{proof}
+
+\begin{theorem}[Mercury retrograde]\label{thm:mercury}
+Starting from Talking at a uniform phase,
+\[
+\Pr(\sG)=\tfrac{97989849}{129009064}\approx75.96\%,\qquad \Pr(\sM)\approx8.86\%,\qquad \Pr(\sU)\approx15.19\%,
+\]
+and the expected time to absorption is $\tfrac{1355903090}{370901059}\approx3.66$ months. Relative to Theorem~\ref{thm:main}, retrograde raises the ghosting probability by $5.69$ percentage points, lowers marriage by $1.95$ and trading up by $3.73$, and shortens the relationship by about $20$ days.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:ks} to the $12$-state chain of Lemma~\ref{lem:periodic} with exact rational arithmetic, and average the four rows that start in $\sT$. The denominators are not attractive, but they are correct.
+\end{proof}
+
+\noindent Retrograde lowers the probability of being traded up because people who are ghosted first are no longer available to be traded up. Mercury, in this sense, protects you from something.
+
+\begin{corollary}[Attribution]\label{cor:attr}
+Split Ghosted into ghostings that occur in a retrograde month and those that do not. Starting from Talking at a uniform phase, a fraction $0.4246$ of all ghostings occur during retrograde, while the fraction caused by it is $(\Pr(\sG)-\tfrac{26}{37})/\Pr(\sG)=\tfrac{271388749}{3625624413}\approx0.0749$. Mercury is present at $42.5\%$ of ghostings and responsible for $7.5\%$ of them.
+\end{corollary}
+
+\begin{proof}
+The first number is the absorption probability into the retrograde copy of $\sG$ in the split chain, divided by $\Pr(\sG)$; the second is arithmetic on Theorems~\ref{thm:main} and~\ref{thm:mercury}.
+\end{proof}
+
+\begin{remark}
+Since 1543 it has been known that retrograde motion is apparent, and is caused by the motion of the observer \cite{copernicus1543}; before that, it required epicycles \cite{ptolemy}. Corollary~\ref{cor:attr} reaches the same conclusion for $92.5\%$ of ghostings, which were caused by the motion of the observer.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=3pt, bar width=20pt,
+  width=0.8\textwidth, height=5.4cm,
+  ymin=0, ymax=0.95, xmin=0.4, xmax=3.6,
+  xtick={1,2,3}, xticklabels={Talking,Situationship,Exclusive},
+  ylabel={probability of ending in Ghosted},
+  axis x line=bottom, axis y line=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/zerofill},
+  legend style={font=\footnotesize,draw=none,at={(0.99,0.99)},anchor=north east},legend cell align=left]
+  \addplot[fill=red!25,draw=red!60!black] coordinates {(1,0.7027) (2,0.6149) (3,0.3716)};
+  \addlegendentry{no Mercury}
+  \addplot[fill=red!60,draw=red!60!black] coordinates {(1,0.7596) (2,0.6705) (3,0.4150)};
+  \addlegendentry{Mercury, phase-averaged}
+\end{axis}
+\end{tikzpicture}
+\caption{Probability of eventually being ghosted, by starting state, without and with Mercury retrograde (Theorems~\ref{thm:main} and~\ref{thm:mercury}). The effect is largest, in relative terms, for couples who are already Exclusive.}
+\label{fig:bars}
+\end{figure}
+
+\section{Conclusion}
+
+The question of when to text back has been settled \cite{bhatia2026}. Conditional on texting back, the relationship is a finite absorbing chain and its future is a single matrix inversion away: marriage with probability $4/37$, ghosting with probability $26/37$, being traded up with probability $7/37$, all within about four months, and usually within three. Exclusivity improves the odds of marriage, but not enough to overtake ghosting. Mercury retrograde makes things slightly worse and is blamed for considerably more than it does. Ghosted is modelled here as absorbing; companion work suggests it is better described as a waiting state for a Poisson process of 1 a.m.\ messages \cite{edgar2026d}.
+
+\paragraph{Data and code availability.} None, as is traditional.
+
+\begin{thebibliography}{99}\small
+\bibitem{bhatia2026} R.~Bhatia. On the optimal response latency of bilateral messaging processes: A fixed-point and renewal-theoretic approach to texting back. Preprint, 2026.
+\bibitem{copernicus1543} N.~Copernicus. \emph{De Revolutionibus Orbium Coelestium}. Petreius, Nuremberg, 1543.
+\bibitem{edgar2026c} J.~Edgar. The situationship is a Ponzi scheme. Working Paper No.\ $t^\star\approx3$, 2026.
+\bibitem{edgar2026d} J.~Edgar. The ex's 1 a.m.\ ``hey'' is a Poisson process. Working Paper No.\ $1-e^{-1}$, 2026.
+\bibitem{grinstead1997} C.~M. Grinstead and J.~L. Snell. \emph{Introduction to Probability}. American Mathematical Society, 2nd rev.\ ed., 1997.
+\bibitem{kemeny1960} J.~G. Kemeny and J.~L. Snell. \emph{Finite Markov Chains}. Van Nostrand, 1960.
+\bibitem{markov1906} A.~A. Markov. Extension of the law of large numbers to dependent quantities (in Russian). \emph{Izvestiya Fiziko-Matematicheskogo Obshchestva pri Kazanskom Universitete}, 2nd series, 1906.
+\bibitem{norris1997} J.~R. Norris. \emph{Markov Chains}. Cambridge University Press, 1997.
+\bibitem{ptolemy} C.~Ptolemy. \emph{Ptolemy's Almagest}. Translated and annotated by G.~J. Toomer. Duckworth, London, 1984.
+\end{thebibliography}
+
+\end{document}
